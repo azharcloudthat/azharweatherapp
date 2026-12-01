@@ -16,13 +16,14 @@ const weatherDescriptions = {
     96: "Thunderstorm with hail", 99: "Thunderstorm with heavy hail"
 };
 
-function addWeatherField(label, value, unit = "", iconName) {
+function addWeatherField(label, value, unit = "", iconEmoji) {
     if (value === undefined || value === null || value === "") return;
     const row = document.createElement("p");
     row.className = "weather-field";
-    const icon = document.createElement("i");
-    icon.setAttribute("data-lucide", iconName);
+    const icon = document.createElement("span");
+    icon.className = "weather-icon";
     icon.setAttribute("aria-hidden", "true");
+    icon.textContent = iconEmoji;
     const text = document.createElement("span");
     text.textContent = `${label}: ${value}${unit ? ` ${unit}` : ""}`;
     row.append(icon, text);
@@ -30,13 +31,14 @@ function addWeatherField(label, value, unit = "", iconName) {
 }
 
 function conditionIcon(code, isDay) {
-    if (code === 0 || code === 1) return isDay === 0 ? "moon" : "sun";
-    if (code === 2) return isDay === 0 ? "cloud-moon" : "cloud-sun";
-    if (code === 45 || code === 48) return "cloud-fog";
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "cloud-snow";
-    if (code >= 95) return "cloud-lightning";
-    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "cloud-rain";
-    return "cloud";
+    if (code === 0 || code === 1) return isDay === 0 ? "🌙" : "☀️";
+    if (code === 2) return isDay === 0 ? "🌙☁️" : "🌤️";
+    if (code === 45 || code === 48) return "🌫️";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "🌨️";
+    if (code >= 95) return "⛈️";
+    if ((code >= 51 && code <= 57) || code === 66 || code === 67) return "🌦️";
+    if ((code >= 61 && code <= 65) || (code >= 80 && code <= 82)) return "🌧️";
+    return "☁️";
 }
 
 async function fetchWeather(city) {
@@ -70,17 +72,16 @@ async function fetchWeather(city) {
         const heading = document.createElement("h3");
         heading.textContent = typeof data.name === "string" ? data.name : name;
         weatherResults.append(heading);
-        addWeatherField("Temperature", current.temperature_2m ?? current.temperature, units.temperature_2m ?? data.temperature_unit ?? "", "thermometer");
-        addWeatherField("Feels like", current.apparent_temperature, units.apparent_temperature ?? "", "thermometer-sun");
-        addWeatherField("Humidity", current.relative_humidity_2m ?? current.humidity, units.relative_humidity_2m ?? "%", "droplets");
-        addWeatherField("Wind", current.wind_speed_10m ?? current.wind_speed, units.wind_speed_10m ?? data.wind_speed_unit ?? "", "wind");
+        addWeatherField("Temperature", current.temperature_2m ?? current.temperature, units.temperature_2m ?? data.temperature_unit ?? "", "🌡️");
+        addWeatherField("Feels like", current.apparent_temperature, units.apparent_temperature ?? "", "🌡️");
+        addWeatherField("Humidity", current.relative_humidity_2m ?? current.humidity, units.relative_humidity_2m ?? "%", "💧");
+        addWeatherField("Wind", current.wind_speed_10m ?? current.wind_speed, units.wind_speed_10m ?? data.wind_speed_unit ?? "", "💨");
         const description = current.condition ?? current.description ?? weatherDescriptions[current.weather_code];
         addWeatherField("Conditions", description, "", conditionIcon(current.weather_code, current.is_day));
         if (weatherResults.children.length === 1) {
             weatherResults.replaceChildren();
             throw new Error("No weather data is available for this city.");
         }
-        if (window.lucide) window.lucide.createIcons();
         statusMessage.textContent = "";
     } catch (error) {
         if (activeRequest !== controller || error.name === "AbortError") return;
